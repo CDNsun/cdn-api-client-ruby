@@ -1,51 +1,63 @@
-# Client for CDNsun CDN API
+# CDNsun CDN API client for Ruby
 
-SYSTEM REQUIREMENTS
+A Ruby client for the CDNsun CDN API.
 
-* Ruby >= 2.1
-* httparty
+## Requirements
 
-GEM
+Ruby 3.3 or later with Bundler.
 
-https://rubygems.org/gems/cdnsun
+## Installation
 
-CDN API DOCUMENTATION
+Clone this repository next to your application and add this line to your application's `Gemfile`:
 
-https://cdnsun.com/knowledgebase/api
-
-CLIENT USAGE
-
-* Initialize the client
-```
-require 'cdn_api_client'
-
-client = CDNsunCdnApiClient.new(
-  username: 'YOUR_API_USERNAME',
-  password: 'YOUR_API_PASSWORD'
-)
+```ruby
+gem "cdnsun", path: "../cdn-api-client-ruby"
 ```
 
-* Get CDN service reports (https://cdnsun.com/knowledgebase/api/documentation/res/cdn/act/reports)
+Run `bundle install` in your application's directory.
+
+## Authentication
+
+Set `CDNSUN_USERNAME` and `CDNSUN_PASSWORD` to your [CDN API credentials](https://cdnsun.com/knowledgebase/api/creating-and-accessing-a-cdn-api), not your dashboard login.
+
+## Usage
+
+Call `get`, `post`, `put` or `delete` with a relative path and optional data. Each call returns the complete decoded JSON response.
+
+### Get CDN service reports
+
+```ruby
+require "cdnsun"
+
+client = CDNsun::CdnApiClient.new(ENV.fetch("CDNSUN_USERNAME"), ENV.fetch("CDNSUN_PASSWORD"))
+report = client.get("cdns/123/reports", type: "GB", period: "24h")
+puts report
 ```
-client.get(url: 'cdns/ID/reports', data: { type: 'GB', period: '4h'})
+
+Replace `123` with your CDN service ID.
+
+### Purge CDN service content
+
+Use the same client to remove files from the CDN cache:
+
+```ruby
+response = client.post("cdns/123/purge", purge_paths: ["/images/image1.jpg", "/images/image2.jpg"])
 ```
-* Purge CDN service content (https://cdnsun.com/knowledgebase/api/documentation/res/cdn/act/purge)
 
+## Error handling
+
+The client raises an exception if the request fails. API errors include the error message, HTTP status code and JSON response body, if available.
+
+```ruby
+begin
+  puts client.get("cdns/123")
+rescue CDNsun::ApiError => e
+  warn "HTTP #{e.status}: #{e.message}"
+rescue StandardError => e
+  warn e.message
+end
 ```
-client.post(url: 'cdns/ID/purge', data: { purge_paths: [ '/path1.img', '/path2.img'] })
-```
 
-NOTES
+## API documentation
 
-* The ID stands for a CDN service ID, it is an integer number, eg. 123, to find your CDN service ID please visit the Services/How-To (https://cdnsun.com/cdn/how-to) page in the CDNsun CDN dashboard.
-
-CONTACT
-
-* W: https://cdnsun.com
-* E: info@cdnsun.com
-
-## Development
-
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rspec spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
-
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org/gems/cdn_api_client).
+[CDNsun CDN API documentation](https://cdnsun.com/knowledgebase/api/documentation)
